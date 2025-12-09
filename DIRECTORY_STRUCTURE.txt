@@ -1,0 +1,318 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║         LARAVEL ON HOSTINGER - DIRECTORY STRUCTURE GUIDE                  ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+This document shows you exactly where to place files on your Hostinger server.
+
+═══════════════════════════════════════════════════════════════════════════
+
+📁 YOUR HOSTINGER SERVER STRUCTURE
+
+/home/
+└── u123456789/                          ← Your Hostinger username
+    └── domains/
+        └── your-domain.com/             ← Your domain
+            │
+            ├── 📂 public_html/          ← WEB ACCESSIBLE (Public Directory)
+            │   │                         ← This is what users see!
+            │   ├── 📄 index.php         ← Laravel entry point (modified)
+            │   ├── 📄 .htaccess         ← URL rewriting rules
+            │   ├── 📄 favicon.ico       ← From Laravel public/
+            │   ├── 📄 robots.txt        ← From Laravel public/
+            │   │
+            │   ├── 📂 css/              ← From Laravel public/css/
+            │   │   ├── app.css
+            │   │   └── ...
+            │   │
+            │   ├── 📂 js/               ← From Laravel public/js/
+            │   │   ├── app.js
+            │   │   └── ...
+            │   │
+            │   ├── 📂 images/           ← From Laravel public/images/
+            │   │   └── ...
+            │   │
+            │   └── 📂 build/            ← From Laravel public/build/ (Vite)
+            │       └── ...
+            │
+            └── 📂 laravel/              ← LARAVEL APPLICATION (Not Web Accessible)
+                │                         ← 🔒 Secure - not accessible via browser!
+                │
+                ├── 📂 app/              ← Application code
+                │   ├── Console/
+                │   ├── Exceptions/
+                │   ├── Http/
+                │   │   ├── Controllers/
+                │   │   ├── Middleware/
+                │   │   └── Kernel.php
+                │   ├── Models/
+                │   └── Providers/
+                │
+                ├── 📂 bootstrap/        ← Bootstrap files
+                │   ├── app.php
+                │   └── 📂 cache/        ← ⚠️ MUST BE WRITABLE (775)
+                │       ├── packages.php
+                │       ├── services.php
+                │       └── ...
+                │
+                ├── 📂 config/           ← Configuration files
+                │   ├── app.php
+                │   ├── database.php
+                │   ├── mail.php
+                │   └── ...
+                │
+                ├── 📂 database/         ← Database files
+                │   ├── factories/
+                │   ├── migrations/
+                │   └── seeders/
+                │
+                ├── 📂 public/           ← ⚠️ DON'T USE - Contents go to public_html!
+                │   └── (empty or reference)
+                │
+                ├── 📂 resources/        ← Views and assets
+                │   ├── css/
+                │   ├── js/
+                │   └── views/
+                │       ├── layouts/
+                │       ├── components/
+                │       └── ...
+                │
+                ├── 📂 routes/           ← Route definitions
+                │   ├── web.php
+                │   ├── api.php
+                │   ├── console.php
+                │   └── channels.php
+                │
+                ├── 📂 storage/          ← ⚠️ MUST BE WRITABLE (775)
+                │   │                     ← Critical for Laravel functionality!
+                │   │
+                │   ├── 📂 app/
+                │   │   ├── public/      ← Publicly accessible files
+                │   │   └── ...
+                │   │
+                │   ├── 📂 framework/    ← Framework cache files
+                │   │   ├── cache/
+                │   │   ├── sessions/
+                │   │   ├── testing/
+                │   │   └── views/
+                │   │
+                │   └── 📂 logs/         ← Log files
+                │       └── laravel.log  ← Check this for errors!
+                │
+                ├── 📂 tests/            ← Test files
+                │   ├── Feature/
+                │   └── Unit/
+                │
+                ├── 📂 vendor/           ← Composer dependencies
+                │   ├── laravel/
+                │   ├── symfony/
+                │   └── ...
+                │
+                ├── 📄 .env              ← ⚠️ ENVIRONMENT CONFIG (Create from .env.example)
+                ├── 📄 .env.example      ← Environment template
+                ├── 📄 .gitignore        ← Git ignore rules
+                ├── 📄 artisan           ← Artisan CLI
+                ├── 📄 composer.json     ← Dependencies
+                ├── 📄 composer.lock     ← Locked versions
+                ├── 📄 package.json      ← NPM dependencies
+                └── 📄 README.md         ← Your project readme
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔗 HOW FILES CONNECT
+
+┌─────────────────────┐
+│  Browser Request    │  https://your-domain.com/about
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────────────────────────┐
+│  public_html/index.php                  │  ← Entry point
+│  (Points to Laravel via relative path)  │
+└──────────┬──────────────────────────────┘
+           │
+           │  require '../laravel/vendor/autoload.php'
+           │  require '../laravel/bootstrap/app.php'
+           │
+           ▼
+┌─────────────────────────────────────────┐
+│  laravel/bootstrap/app.php              │  ← Bootstrap Laravel
+└──────────┬──────────────────────────────┘
+           │
+           ▼
+┌─────────────────────────────────────────┐
+│  laravel/routes/web.php                 │  ← Route definition
+└──────────┬──────────────────────────────┘
+           │
+           ▼
+┌─────────────────────────────────────────┐
+│  laravel/app/Http/Controllers/...       │  ← Controller
+└──────────┬──────────────────────────────┘
+           │
+           ▼
+┌─────────────────────────────────────────┐
+│  laravel/resources/views/...            │  ← View
+└──────────┬──────────────────────────────┘
+           │
+           ▼
+┌─────────────────────┐
+│  HTML Response      │
+└─────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════
+
+📋 FILE PERMISSIONS
+
+IMPORTANT! Set correct permissions for security and functionality:
+
+✅ CORRECT PERMISSIONS:
+├── laravel/                     755 (drwxr-xr-x)
+├── laravel/app/                 755
+├── laravel/config/              755
+├── laravel/routes/              755
+├── laravel/storage/             775 (drwxrwxr-x) ⚠️ WRITABLE!
+├── laravel/bootstrap/cache/     775 (drwxrwxr-x) ⚠️ WRITABLE!
+└── public_html/                 755
+
+❌ AVOID:
+└── 777 permissions (security risk)
+
+🔧 SET PERMISSIONS:
+Via SSH:
+  chmod -R 755 laravel
+  chmod -R 775 laravel/storage
+  chmod -R 775 laravel/bootstrap/cache
+
+Via File Manager:
+  Right-click → Permissions → Set to 775 for storage/
+
+═══════════════════════════════════════════════════════════════════════════
+
+📝 KEY FILES EXPLAINED
+
+1. public_html/index.php
+   ├─ Purpose: Laravel entry point
+   ├─ Location: Web root (public_html)
+   ├─ Modified: Points to ../laravel/ instead of ../ 
+   └─ Critical: This makes shared hosting work!
+
+2. public_html/.htaccess
+   ├─ Purpose: URL rewriting, security
+   ├─ Features: Clean URLs, HTTPS redirect, security headers
+   └─ Required: For Laravel routing to work
+
+3. laravel/.env
+   ├─ Purpose: Environment configuration
+   ├─ Contains: Database credentials, app settings
+   ├─ Security: NEVER in public_html or Git
+   └─ Critical: Set APP_DEBUG=false in production!
+
+4. laravel/storage/
+   ├─ Purpose: File uploads, cache, sessions, logs
+   ├─ Permissions: MUST be writable (775)
+   └─ Check: If app fails, check permissions here first
+
+5. laravel/vendor/
+   ├─ Purpose: Composer dependencies
+   ├─ Size: ~50-100MB typically
+   └─ Install: composer install --no-dev
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 DEPLOYMENT MAPPING
+
+When deploying via FTP, map your local files like this:
+
+LOCAL LARAVEL PROJECT              →  HOSTINGER SERVER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+your-project/public/*             →  /domains/your-domain.com/public_html/*
+your-project/app/                 →  /domains/your-domain.com/laravel/app/
+your-project/bootstrap/           →  /domains/your-domain.com/laravel/bootstrap/
+your-project/config/              →  /domains/your-domain.com/laravel/config/
+your-project/database/            →  /domains/your-domain.com/laravel/database/
+your-project/resources/           →  /domains/your-domain.com/laravel/resources/
+your-project/routes/              →  /domains/your-domain.com/laravel/routes/
+your-project/storage/             →  /domains/your-domain.com/laravel/storage/
+your-project/vendor/              →  /domains/your-domain.com/laravel/vendor/
+your-project/.env                 →  /domains/your-domain.com/laravel/.env
+your-project/artisan              →  /domains/your-domain.com/laravel/artisan
+your-project/composer.json        →  /domains/your-domain.com/laravel/composer.json
+
+⚠️ SPECIAL HANDLING:
+your-project/public/index.php    → MODIFY then upload to public_html/index.php
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔍 QUICK NAVIGATION (Via SSH)
+
+# Access your server
+ssh u123456789@your-domain.com -p 65002
+
+# Navigate to web root
+cd ~/domains/your-domain.com/public_html
+
+# Navigate to Laravel app
+cd ~/domains/your-domain.com/laravel
+
+# Or directly
+cd ~/domains/your-domain.com/laravel
+
+# View logs
+tail -f ~/domains/your-domain.com/laravel/storage/logs/laravel.log
+
+# Run artisan commands
+cd ~/domains/your-domain.com/laravel
+php artisan list
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ VERIFICATION CHECKLIST
+
+After deployment, verify this structure:
+
+□ public_html/index.php exists and points to ../laravel/
+□ public_html/.htaccess exists
+□ public_html/css/, js/, images/ exist (if applicable)
+□ laravel/ directory exists one level up from public_html
+□ laravel/.env exists with correct credentials
+□ laravel/storage/ is writable (775)
+□ laravel/bootstrap/cache/ is writable (775)
+□ laravel/vendor/ directory exists with all dependencies
+
+═══════════════════════════════════════════════════════════════════════════
+
+🆘 TROUBLESHOOTING
+
+SYMPTOM: 404 on all pages except homepage
+FIX: Check .htaccess in public_html, verify mod_rewrite enabled
+
+SYMPTOM: 500 Internal Server Error
+FIX: Check storage/ permissions (should be 775)
+     Check .env file exists in laravel/
+     Check Laravel log: laravel/storage/logs/laravel.log
+
+SYMPTOM: Assets (CSS/JS) not loading
+FIX: Verify files in public_html/css/, public_html/js/
+     Check paths in views (use asset() helper)
+     Clear browser cache
+
+SYMPTOM: Database connection error
+FIX: Verify .env credentials
+     Use localhost as DB_HOST
+     Check database exists in Hostinger panel
+
+═══════════════════════════════════════════════════════════════════════════
+
+📞 NEED HELP?
+
+1. Read: LARAVEL_DEPLOYMENT_GUIDE.md (detailed guide)
+2. Check: QUICK_START.md (quick reference)
+3. Use: deployment-checklist.md (step-by-step)
+4. Contact: Hostinger Support (24/7 chat)
+
+═══════════════════════════════════════════════════════════════════════════
+
+This file created by Laravel Hostinger Deployment Kit
+Version: 1.0.0 | December 2025
